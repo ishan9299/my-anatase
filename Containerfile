@@ -31,6 +31,7 @@ RUN . /etc/os-release && \
 
 RUN systemctl enable libvirtd
 RUN restorecon -RFv /var/lib/libvirt
+RUN restorecon -RFv /var/log/libvirt
 
 COPY files/ /
 
