@@ -30,6 +30,7 @@ RUN . /etc/os-release && \
     virglrenderer
 
 RUN systemctl enable libvirtd
+RUN restorecon -RFv /var/lib/libvirt
 
 COPY files/ /
 
