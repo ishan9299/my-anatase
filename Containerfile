@@ -18,6 +18,7 @@ RUN . /etc/os-release && \
         libvirt \
         virt-manager \
         virglrenderer \
+        iptables-nft \
         dnsmasq \
         ufw \
     && dnf clean all
@@ -33,25 +34,15 @@ RUN restorecon -RFv /var/log/libvirt || true
 # Also cover the common config location
 RUN restorecon -RFv /etc/libvirt || true
 
-# 2. Enable IP forwarding persistently
-RUN mkdir -p /etc/sysctl.d && \
-    echo "net.ipv4.ip_forward = 1" > /etc/sysctl.d/99-libvirt-forward.conf && \
-    echo "net.ipv6.conf.all.forwarding = 1" >> /etc/sysctl.d/99-libvirt-forward.conf
+# ------------------------------------------------------------------
+# Make libvirt + UFW play nicely (the real fix for "VM has no internet")
+# ------------------------------------------------------------------
 
-# 3. Pre-configure UFW rules for the default libvirt network (virbr0)
-#    These survive first boot
-RUN mkdir -p /etc/ufw && \
-    cat >> /etc/ufw/before.rules << 'EOF'
-
-# === libvirt / QEMU NAT (virbr0) support ===
-# Allow DHCP + DNS from guests to host
--A ufw-before-input -i virbr0 -p udp --dport 53 -j ACCEPT
--A ufw-before-input -i virbr0 -p tcp --dport 53 -j ACCEPT
--A ufw-before-input -i virbr0 -p udp --dport 67 -j ACCEPT
-
-# Allow all traffic to/from the virtual bridge
--A ufw-before-forward -i virbr0 -j ACCEPT
--A ufw-before-forward -o virbr0 -j ACCEPT
+# 1. Force libvirt to use the iptables backend (most reliable with UFW)
+RUN mkdir -p /etc/libvirt && \
+    cat > /etc/libvirt/network.conf << 'EOF'
+# Prefer the classic iptables backend – works much better with UFW
+firewall_backend = "iptables"
 EOF
 
 # Also add the high-level UFW interface rules (they become permanent)
