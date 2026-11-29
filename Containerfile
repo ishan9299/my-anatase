@@ -35,29 +35,38 @@ RUN restorecon -RFv /var/log/libvirt || true
 RUN restorecon -RFv /etc/libvirt || true
 
 # ------------------------------------------------------------------
-# Make libvirt + UFW play nicely (the real fix for "VM has no internet")
+# IP forwarding
 # ------------------------------------------------------------------
-
-# 1. Force libvirt to use the iptables backend (most reliable with UFW)
-RUN mkdir -p /etc/libvirt && \
-    cat > /etc/libvirt/network.conf << 'EOF'
-# Prefer the classic iptables backend – works much better with UFW
-firewall_backend = "iptables"
-EOF
-
-# Also add the high-level UFW interface rules (they become permanent)
-RUN ufw allow in on virbr0 || true
-RUN ufw allow out on virbr0 || true
-RUN ufw route allow in on virbr0 || true
-RUN ufw route allow out on virbr0 || true
-
-# Optional: make the default network autostart (safe)
-RUN systemctl enable libvirtd || true
+RUN install -d /etc/sysctl.d && \
+    printf '%s\n' \
+        'net.ipv4.ip_forward = 1' \
+        > /etc/sysctl.d/99-libvirt-forward.conf
 
 # ------------------------------------------------------------------
-# Your custom files
+# Enable modular libvirt daemons
 # ------------------------------------------------------------------
-COPY files/ /
+
+RUN systemctl enable \
+    virtqemud.service \
+    virtqemud.socket \
+    virtqemud-ro.socket \
+    virtqemud-admin.socket \
+    virtnetworkd.service \
+    virtnetworkd.socket \
+    virtnetworkd-ro.socket \
+    virtnetworkd-admin.socket \
+    virtstoraged.socket \
+    virtstoraged-ro.socket \
+    virtstoraged-admin.socket \
+    virtsecretd.socket \
+    virtsecretd-ro.socket \
+    virtsecretd-admin.socket \
+    virtnodedevd.socket \
+    virtnodedevd-ro.socket \
+    virtnodedevd-admin.socket \
+    virtnwfilterd.socket \
+    virtnwfilterd-ro.socket \
+    virtnwfilterd-admin.socket
 
 # Cleanup (leave this here – required for bootc-style images)
 RUN rm -rf /var && \
