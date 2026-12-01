@@ -23,6 +23,9 @@ RUN . /etc/os-release && \
         ufw \
     && dnf clean all
 
+RUN systemctl enable greetd.service && \
+    systemctl set-default graphical.target
+
 # Enable libvirtd
 RUN systemctl enable libvirtd
 
