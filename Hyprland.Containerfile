@@ -1,6 +1,5 @@
 FROM i.anatase.org/base:stable
 
-
 RUN dnf -y install \
     wl-clipboard \
     stow \
@@ -13,14 +12,9 @@ RUN dnf -y install \
     make \
     cmake \
     ninja \
-    qemu-kvm \
-    libvirt \
-    virt-manager \
-    virglrenderer \
     xwayland-satellite \
     brightnessctl \
     playerctl \
-    greetd \
     dolphin \
     ark \
     ffmpegthumbs \
@@ -30,6 +24,7 @@ RUN dnf -y install \
     oo7-daemon \
     oo7-portal \
     pam_oo7 \
+    greetd \
     gvfs \
     gvfs-afc \
     gvfs-fuse \
@@ -42,10 +37,14 @@ RUN . /etc/os-release && \
     dnf -y copr enable lionheartp/Hyprland && \
     dnf -y install \
     hyprland-git \
+    hyprland-guiutils \
+    hyprpolkitagent \
     xdg-desktop-portal-hyprland \
-    noctalia-git \
-    noctalia-greeter-git
+    xdg-desktop-portal-gtk \
+    noctalia-greeter-git \
+    noctalia-git
 
+RUN systemctl --global enable oo7-daemon.service || true
 
 RUN systemctl enable greetd.service && \
     systemctl set-default graphical.target
