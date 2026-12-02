@@ -1,0 +1,17 @@
+#!/bin/sh
+
+exec >>/tmp/hypr-session.log 2>&1
+set -x
+
+if [ "${1-}" != "-l" ]; then
+	exec "${SHELL:-/bin/sh}" -l -c 'exec "$1" -l' sh "$0"
+fi
+shift
+
+if command -v dbus-update-activation-environment >/dev/null 2>&1; then
+	dbus-update-activation-environment --systemd --all
+else
+	systemctl --user import-environment
+fi
+
+exec start-hyprland
