@@ -49,7 +49,10 @@ RUN set -e; \
         hyprland \
         hyprscreenshot; \
     do \
-        git clone --depth=1 "https://github.com/hyprwm/${repo}.git" && \
+        git clone --depth=1 \
+        --recurse-submodules \
+        --shallow-submodules \
+        "https://github.com/hyprwm/${repo}.git" && \
         cmake -S "${repo}" -B "${repo}/build" \
             -DCMAKE_INSTALL_PREFIX=/usr \
             -DCMAKE_BUILD_TYPE=Release && \
