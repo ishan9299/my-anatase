@@ -9,6 +9,6 @@ fi
 
 cd "$(dirname "$0")"
 image="localhost/my-anatase:latest"
-podman build --network=host --pull=always --file Containerfile --tag "$image" .
+podman build --network=host --pull=always --file Hyprland.Containerfile --tag "$image" .
 bootc switch --transport containers-storage "$image"
 bootc update
