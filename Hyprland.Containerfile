@@ -47,6 +47,7 @@ RUN set -e; \
         xdg-desktop-portal-hyprland \
         hyprwire \
         hyprland \
+        hyprland-guiutils \
         hyprscreenshot; \
     do \
         git clone --depth=1 \
@@ -96,7 +97,8 @@ RUN dnf5 -y install --setopt=allow_downgrade=False \
     gsettings-desktop-schemas dconf adwaita-icon-theme \
     gvfs gvfs-afc gvfs-fuse gvfs-gphoto2 gvfs-mtp gvfs-smb \
     udiskie glib-networking ffmpeg ffmpegthumbnailer poppler-utils \
-    7zip xdg-terminal-exec tomlplusplus && \
+    7zip xdg-terminal-exec tomlplusplus libzip muParser libqalculate \
+    md4c libical && \
     dnf5 clean all
 
 # Copy compiled binaries, libraries, and data from the builder stage
