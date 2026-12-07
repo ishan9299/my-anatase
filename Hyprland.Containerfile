@@ -104,10 +104,8 @@ RUN dnf5 -y install --setopt=allow_downgrade=False \
 # Copy compiled binaries, libraries, and data from the builder stage
 COPY --from=builder /out/usr /usr
 
-# Apply Noctalia Greeter system appearance now that binaries and greetd exist
-RUN noctalia-greeter-apply-appearance --setup-system
-
 COPY files/ /
+RUN systemd-tmpfiles --create noctalia-greeter.conf
 
 RUN systemctl --global enable oo7-daemon.service || true && \
     systemctl enable greetd.service libvirtd && \
