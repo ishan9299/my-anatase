@@ -31,36 +31,35 @@ RUN dnf5 -y install \
 WORKDIR /src
 RUN mkdir -p /out
 
-# 1. Build Hyprland stack in strict dependency order
-# Note: Installing to /usr inside builder so downstream repos find headers/libs,
-# AND installing to /out so we can cleanly copy only compiled artifacts later.
-RUN set -e; \
-    for repo in \
-        hyprland-protocols \
-        hyprwayland-scanner \
-        hyprutils \
-        hyprgraphics \
-        hyprlang \
-        hyprcursor \
-        aquamarine \
-        hyprtoolkit \
-        xdg-desktop-portal-hyprland \
-        hyprwire \
-        hyprland \
-        hyprland-guiutils \
-        hyprscreenshot; \
-    do \
-        git clone --depth=1 \
-        --recurse-submodules \
-        --shallow-submodules \
-        "https://github.com/hyprwm/${repo}.git" && \
-        cmake -S "${repo}" -B "${repo}/build" \
-            -DCMAKE_INSTALL_PREFIX=/usr \
-            -DCMAKE_BUILD_TYPE=Release && \
-        cmake --build "${repo}/build" -j"$(nproc)" && \
-        cmake --install "${repo}/build" && \
-        DESTDIR=/out cmake --install "${repo}/build"; \
-    done
+RUN cat <<'EOF' > /usr/local/bin/build-hypr && chmod +x /usr/local/bin/build-hypr
+#!/bin/sh
+set -eu
+repo="$1"
+git clone --depth=1 \
+    --recurse-submodules \
+    --shallow-submodules \
+    "https://github.com/hyprwm/${repo}.git"
+cmake -S "${repo}" -B "${repo}/build" \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_BUILD_TYPE=Release
+cmake --build "${repo}/build" -j"$(nproc)"
+cmake --install "${repo}/build"
+DESTDIR=/out cmake --install "${repo}/build"
+rm -rf "${repo}"
+EOF
+
+RUN build-hypr hyprland-protocols
+RUN build-hypr hyprwayland-scanner
+RUN build-hypr hyprutils
+RUN build-hypr hyprgraphics
+RUN build-hypr hyprlang
+RUN build-hypr hyprcursor
+RUN build-hypr aquamarine
+RUN build-hypr hyprtoolkit
+RUN build-hypr xdg-desktop-portal-hyprland
+RUN build-hypr hyprwire
+RUN build-hypr hyprland
+RUN build-hypr hyprscreenshot
 
 # 2. Build Luciole
 RUN git clone --depth=1 https://github.com/noctalia-dev/luciole.git && \
