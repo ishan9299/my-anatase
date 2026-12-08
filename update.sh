@@ -12,3 +12,7 @@ image="localhost/my-anatase:latest"
 podman build --network=host --pull=always --file Hyprland.Containerfile --tag "$image" .
 bootc switch --transport containers-storage "$image"
 bootc update
+podman run --rm -it my-anatase:test bash -c "
+  ls -la /usr/bin/Hyprland /usr/bin/noctalia* /etc/greetd/config.toml &&
+  systemctl is-enabled greetd.service libvirtd virtqemud.socket
+"
