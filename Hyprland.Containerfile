@@ -24,14 +24,14 @@ RUN dnf5 -y install \
     libEGL-devel libsecret-devel libsodium-devel pipewire-devel \
     wireplumber-devel pam-devel polkit-devel libcurl-devel \
     libwebp-devel libjxl-devel libsndfile-devel libqalculate-devel \
-    libxml2-devel md4c-devel libical-devel json-devel \
+    libxml2-devel md4c-devel libical-devel json-devel pkgconf-pkg-config \
     stb_image_write-devel jemalloc-devel wlroots-devel sdbus-cpp-devel \
     && dnf5 clean all
 
 WORKDIR /src
 RUN mkdir -p /out
 
-RUN cat <<'EOF' > /usr/local/bin/build-hypr && chmod +x /usr/local/bin/build-hypr
+RUN cat <<'EOF' > /usr/bin/build-hypr && chmod +x /usr/bin/build-hypr
 #!/bin/sh
 set -eu
 repo="$1"
@@ -58,6 +58,8 @@ RUN build-hypr aquamarine
 RUN build-hypr hyprtoolkit
 RUN build-hypr xdg-desktop-portal-hyprland
 RUN build-hypr hyprwire
+RUN build-hypr hyprtoolkit-lua
+RUN ln -sf /usr/lib64/pkgconfig/lua.pc /usr/lib64/pkgconfig/lua5.5.pc
 RUN build-hypr hyprland
 RUN build-hypr hyprscreenshot
 
@@ -68,18 +70,18 @@ RUN git clone --depth=1 https://github.com/noctalia-dev/luciole.git && \
     DESTDIR=/out just install release
 
 # 3. Build Noctalia
-RUN git clone --depth=1 https://github.com/noctalia-dev/noctalia --branch main && \
-    cd noctalia && \
-    just configure release && \
-    just build release && \
-    DESTDIR=/out just install release
+# RUN git clone --depth=1 https://github.com/noctalia-dev/noctalia --branch main && \
+#     cd noctalia && \
+#     just configure release && \
+#     just build release && \
+#     DESTDIR=/out just install release
 
 # 4. Build Noctalia Greeter
-RUN git clone --depth=1 https://github.com/noctalia-dev/noctalia-greeter && \
-    cd noctalia-greeter && \
-    meson setup build-release --prefix=/usr --buildtype=release && \
-    just build-release && \
-    DESTDIR=/out meson install -C build-release
+# RUN git clone --depth=1 https://github.com/noctalia-dev/noctalia-greeter && \
+#     cd noctalia-greeter && \
+#     meson setup build-release --prefix=/usr --buildtype=release && \
+#     just build-release && \
+#     DESTDIR=/out meson install -C build-release
 
 
 # =====================================================================
@@ -100,26 +102,23 @@ RUN dnf5 -y install --setopt=allow_downgrade=False \
     md4c libical && \
     dnf5 clean all
 
+RUN dnf5 -y copr enable lionheartp/Hyprland && \
+dnf5 -y install noctalia-git noctalia-greeter-git
+
 # Copy compiled binaries, libraries, and data from the builder stage
 COPY --from=builder /out/usr /usr
-
-COPY files/ /
-RUN systemd-tmpfiles --create noctalia-greeter.conf
 
 RUN systemctl --global enable oo7-daemon.service || true && \
     systemctl enable greetd.service libvirtd && \
     systemctl set-default graphical.target
 
-RUN install -d /etc/sysctl.d && \
-    printf '%s\n' 'net.ipv4.ip_forward = 1' > /etc/sysctl.d/99-libvirt-forward.conf
-
-RUN systemctl enable \
-    virtqemud.service virtqemud.socket virtqemud-ro.socket virtqemud-admin.socket \
-    virtnetworkd.service virtnetworkd.socket virtnetworkd-ro.socket virtnetworkd-admin.socket \
-    virtstoraged.socket virtstoraged-ro.socket virtstoraged-admin.socket \
-    virtsecretd.socket virtsecretd-ro.socket virtsecretd-admin.socket \
-    virtnodedevd.socket virtnodedevd-ro.socket virtnodedevd-admin.socket \
-    virtnwfilterd.socket virtnwfilterd-ro.socket virtnwfilterd-admin.socket
+# RUN systemctl enable \
+#     virtqemud.service virtqemud.socket virtqemud-ro.socket virtqemud-admin.socket \
+#     virtnetworkd.service virtnetworkd.socket virtnetworkd-ro.socket virtnetworkd-admin.socket \
+#     virtstoraged.socket virtstoraged-ro.socket virtstoraged-admin.socket \
+#     virtsecretd.socket virtsecretd-ro.socket virtsecretd-admin.socket \
+#     virtnodedevd.socket virtnodedevd-ro.socket virtnodedevd-admin.socket \
+#     virtnwfilterd.socket virtnwfilterd-ro.socket virtnwfilterd-admin.socket
 
 # Cleanup required for bootc-style images
 RUN rm -rf /var && mkdir -p /var/tmp
