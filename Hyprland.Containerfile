@@ -62,6 +62,7 @@ RUN build-hypr hyprtoolkit-lua
 RUN ln -sf /usr/lib64/pkgconfig/lua.pc /usr/lib64/pkgconfig/lua5.5.pc
 RUN build-hypr hyprland
 RUN build-hypr hyprscreenshot
+RUN build-hypr hyprland-guiutils
 
 # 2. Build Luciole
 RUN git clone --depth=1 https://github.com/noctalia-dev/luciole.git && \
@@ -99,7 +100,7 @@ RUN dnf5 -y install --setopt=allow_downgrade=False \
     gvfs gvfs-afc gvfs-fuse gvfs-gphoto2 gvfs-mtp gvfs-smb \
     udiskie glib-networking ffmpeg ffmpegthumbnailer poppler-utils \
     7zip xdg-terminal-exec tomlplusplus libzip muParser libqalculate \
-    md4c libical iniparser && \
+    md4c libical iniparser kitty && \
     dnf5 clean all
 
 RUN dnf5 -y copr enable lionheartp/Hyprland && \
