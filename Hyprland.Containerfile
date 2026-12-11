@@ -99,7 +99,7 @@ RUN dnf5 -y install --setopt=allow_downgrade=False \
     gvfs gvfs-afc gvfs-fuse gvfs-gphoto2 gvfs-mtp gvfs-smb \
     udiskie glib-networking ffmpeg ffmpegthumbnailer poppler-utils \
     7zip xdg-terminal-exec tomlplusplus libzip muParser libqalculate \
-    md4c libical && \
+    md4c libical iniparser && \
     dnf5 clean all
 
 RUN dnf5 -y copr enable lionheartp/Hyprland && \
@@ -107,6 +107,9 @@ dnf5 -y install noctalia-git noctalia-greeter-git
 
 # Copy compiled binaries, libraries, and data from the builder stage
 COPY --from=builder /out/usr /usr
+
+RUN echo "d /var/lib/noctalia-greeter 0755 greetd greetd -" > /usr/lib/tmpfiles.d/noctalia-greeter.conf
+COPY files/ /
 
 RUN systemctl --global enable oo7-daemon.service || true && \
     systemctl enable greetd.service libvirtd && \
