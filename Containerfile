@@ -11,6 +11,7 @@ RUN . /etc/os-release && \
         @virtualization \
         clang \
         gcc \
+        python \
         make \
         cmake \
         ninja \
